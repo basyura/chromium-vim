@@ -790,6 +790,19 @@ var KeyHandler = {
     }
 
     if (!isInput) {
+      // Extension pages also load keys.js, without the site handlers.
+      if (
+        !commandMode &&
+        !Hints.active &&
+        !Mappings.queue.length &&
+        !Mappings.repeats &&
+        typeof SiteKeys !== 'undefined' &&
+        SiteKeys.handle(key, event)
+      ) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+      }
       if (Mappings.queue.length) {
         event.preventDefault();
         event.stopImmediatePropagation();

@@ -37,6 +37,7 @@ function initialize() {
     let key;
     switch (response.type) {
       case 'hello':
+        if (typeof SiteKeys !== 'undefined') SiteKeys.refresh();
         PORT('getSettings');
         PORT('getBookmarks');
         PORT('getQuickMarks');
@@ -45,6 +46,11 @@ function initialize() {
         PORT('sendLastSearch');
         PORT('getTopSites');
         PORT('getLastCommand');
+        break;
+      case 'updateSiteKeys':
+        if (typeof SiteKeys !== 'undefined' && response.url === document.URL) {
+          SiteKeys.refresh();
+        }
         break;
       case 'addFrame':
         if (innerWidth > 5 && innerHeight > 5) Frames.init(response.frameId);

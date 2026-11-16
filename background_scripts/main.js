@@ -11,6 +11,7 @@ importScripts('options.js');
 importScripts('sessions.js');
 importScripts('popup.js');
 importScripts('update.js');
+importScripts('site_keys.js');
 importScripts('tab_creation_order.js');
 importScripts('frames.js');
 
