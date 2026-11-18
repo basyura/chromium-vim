@@ -88,7 +88,7 @@ var History = {
     };
   })(),
 
-  retrieveSearchHistory: function (search, limit, callback) {
+  retrieveSearchHistory: function (search, limit, callback, patterns) {
     if (History.shouldRefresh) {
       History.refreshStore();
     }
@@ -97,6 +97,7 @@ var History = {
         array: this.historyStore,
         search: search,
         limit: limit,
+        patterns: patterns,
         fn: function (item) {
           return item.title + ' ' + item.url;
         },

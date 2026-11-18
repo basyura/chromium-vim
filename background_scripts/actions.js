@@ -744,13 +744,48 @@ Actions = (function () {
   };
 
   _.searchHistory = function (o) {
+    if (o.request.migemo) {
+      if (typeof o.request.search !== 'string') return false;
+      MigemoSearch.patterns(o.request.search).then(function (response) {
+        var patterns =
+          response.patterns &&
+          response.patterns.map(function (pattern) {
+            return new RegExp(pattern, 'i');
+          });
+        History.retrieveSearchHistory(
+          o.request.search,
+          o.request.limit || 4,
+          function (results) {
+            o.callback({
+              type: 'history',
+              history: results,
+              migemo: true,
+              error: response.error,
+            });
+          },
+          patterns
+        );
+      });
+      return true;
+    }
     History.retrieveSearchHistory(
       o.request.search,
       o.request.limit || 4,
       function (results) {
-        o.callback({ type: 'history', history: results });
+        o.callback({
+          type: 'history',
+          history: results,
+          completionId: o.request.completionId,
+          input: o.request.input,
+        });
       }
     );
+  };
+
+  _.getMigemoPatterns = function (o) {
+    if (typeof o.request.search !== 'string') return false;
+    MigemoSearch.patterns(o.request.search).then(o.callback);
+    return true;
   };
 
   _.getTopSites = function (o) {
@@ -787,6 +822,7 @@ Actions = (function () {
         buffers: buffers,
       });
     });
+    return true;
   };
 
   _.getSessionNames = function (o) {

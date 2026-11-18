@@ -345,6 +345,8 @@ Command.callCompletionFunction = (function () {
       PORT('searchHistory', {
         search: value.replace(/^\S+\s+/, ''),
         limit: settings.searchlimit,
+        completionId: self.completionId,
+        input: self.input.value,
       });
       return;
     }
@@ -389,7 +391,60 @@ Command.callCompletionFunction = (function () {
   };
 })();
 
+Command.completionId = 0;
+
+Command.completionCallback = function (callback) {
+  const id = this.completionId;
+  const input = this.input.value;
+  return function (response) {
+    if (
+      !response ||
+      id !== Command.completionId ||
+      !Command.active ||
+      Command.input.value !== input
+    ) {
+      return;
+    }
+    callback(response);
+  };
+};
+
+Command.withMigemo = function (search, callback) {
+  callback(null);
+  if (!search.trim()) return;
+  RUNTIME(
+    'getMigemoPatterns',
+    { search: search },
+    this.completionCallback(function (response) {
+      if (response.error) {
+        if (Command.migemoError !== response.error) {
+          Command.migemoError = response.error;
+          Status.setMessage(response.error, 3, 'error');
+        }
+        return;
+      }
+      if (
+        !Array.isArray(response.patterns) ||
+        response.patterns.length !==
+          Utils.split(search.toLowerCase(), /[\/?:.\-\s]+/).length ||
+        !response.patterns.every(function (pattern) {
+          return typeof pattern === 'string';
+        })
+      ) {
+        return;
+      }
+      Command.migemoError = null;
+      callback(
+        response.patterns.map(function (pattern) {
+          return new RegExp(pattern, 'i');
+        })
+      );
+    })
+  );
+};
+
 Command.complete = function (value) {
+  this.completionId++;
   Search.index = null;
   this.typed = this.input.value;
   const originalValue = value; // prevent expandCompletion from
@@ -484,6 +539,7 @@ Command.show = function (search, value, complete, colorScheme) {
 };
 
 Command.hide = function (callback) {
+  this.completionId++;
   if (window.isCommandFrame) this.input.blur();
   commandMode = false;
   this.historyMode = false;

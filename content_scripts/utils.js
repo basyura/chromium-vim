@@ -1033,12 +1033,13 @@ var eachUntil = function (array, callback) {
 };
 
 /**
- * Searches an array using fuzzy search or regex search.
+ * Searches an array using per-term substring matches and optional Migemo regexes.
  *
  * @param opt options for searching the array
  * @param opt.array   the array to search
  * @param opt.search  the search string to use
  * @param opt.limit   max search results to return
+ * @param opt.patterns optional compiled Migemo regexes, one per search term
  * @param opt.fn      the function to use to convert the items in {@code opt.array}
  *                    to their string representations when searching
  *                    (assumes they are already strings if falsey value)
@@ -1057,9 +1058,12 @@ var searchArray = function (opt) {
   eachUntil(opt.array, function (item) {
     var text = fn(item).split(split);
     if (
-      search.every(function (searchTerm) {
+      search.every(function (searchTerm, index) {
         return text.some(function (textTerm) {
-          return textTerm.toLowerCase().indexOf(searchTerm) >= 0;
+          return (
+            textTerm.toLowerCase().indexOf(searchTerm) >= 0 ||
+            (opt.patterns && opt.patterns[index].test(textTerm))
+          );
         });
       })
     ) {

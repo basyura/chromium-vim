@@ -1,4 +1,6 @@
 importScripts('../content_scripts/utils.js');
+importScripts('../content_scripts/vendor/jsmigemo.min.js');
+importScripts('migemo.js');
 importScripts('../content_scripts/cvimrc_parser.js');
 importScripts('clipboard.js');
 importScripts('bookmarks.js');

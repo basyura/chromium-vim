@@ -108,7 +108,7 @@ Marks = (function () {
     })(marks);
   };
 
-  _.match = function (string, callback, limit) {
+  _.match = function (string, callback, limit, patterns) {
     if (string.trim() === '') {
       callback(bookmarks.slice(0, settings.searchlimit + 1));
       return;
@@ -118,6 +118,7 @@ Marks = (function () {
         array: bookmarks,
         search: string,
         limit: limit,
+        patterns: patterns,
         fn: function (item) {
           return item.join(' ');
         },

@@ -67,6 +67,12 @@ function initialize() {
         }
         break;
       case 'history': {
+        if (
+          response.completionId !== Command.completionId ||
+          response.input !== Command.input.value
+        ) {
+          break;
+        }
         const matches = [];
         for (key in response.history) {
           if (response.history[key].url) {
@@ -99,31 +105,6 @@ function initialize() {
         break;
       case 'topsites':
         Search.topSites = response.sites;
-        break;
-      case 'buffers':
-        if (Command.bar.style.display !== 'none') {
-          const val = Command.input.value.replace(/\S+\s+/, '');
-          Command.hideData();
-          Command.completions = {
-            buffers: (function () {
-              if (
-                !val.trim() ||
-                Number.isNaN(val) ||
-                !response.buffers[+val - 1]
-              )
-                return searchArray({
-                  array: response.buffers,
-                  search: val,
-                  limit: settings.searchlimit,
-                  fn: function (item) {
-                    return item.join(' ');
-                  },
-                });
-              return [response.buffers[+val - 1]] || [];
-            })(),
-          };
-          Command.updateCompletions();
-        }
         break;
       case 'sessions':
         sessions = response.sessions;

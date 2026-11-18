@@ -81,9 +81,16 @@ CommandExecuter.add('bookmarks', 'Search through your bookmarks', {
     if (value[0] === '/') {
       return Marks.matchPath(value);
     }
-    Marks.match(value, function (response) {
-      Command.completions.bookmarks = response;
-      Command.updateCompletions();
+    Command.withMigemo(value, function (patterns) {
+      Marks.match(
+        value,
+        function (response) {
+          Command.completions.bookmarks = response;
+          Command.updateCompletions();
+        },
+        void 0,
+        patterns
+      );
     });
     return true;
   },
@@ -110,8 +117,31 @@ CommandExecuter.add('buffer', 'Select buffer from a list of current tabs', {
       RUNTIME('goToTab', { id: selectedBuffer[3] });
     }
   },
-  complete: function (_value) {
-    PORT('getBuffers');
+  complete: function (value) {
+    RUNTIME(
+      'getBuffers',
+      Command.completionCallback(function (response) {
+        Command.withMigemo(value, function (patterns) {
+          var buffers = response.buffers;
+          Command.hideData();
+          Command.completions = {
+            buffers:
+              !value.trim() || Number.isNaN(value) || !buffers[+value - 1]
+                ? searchArray({
+                    array: buffers,
+                    search: value,
+                    limit: settings.searchlimit,
+                    patterns: patterns,
+                    fn: function (item) {
+                      return item.join(' ');
+                    },
+                  })
+                : [buffers[+value - 1]],
+          };
+          Command.updateCompletions();
+        });
+      })
+    );
     return true;
   },
 });
@@ -152,7 +182,39 @@ CommandExecuter.add('history', 'Search through your browser history', {
       return false;
     }
     Command.historyMode = true;
-    PORT('searchHistory', { search: value, limit: settings.searchlimit });
+    var expanded = false;
+    var show = Command.completionCallback(function (response) {
+      if (response.migemo) expanded = true;
+      if (expanded && !response.migemo) return;
+      Command.completions = {
+        history: response.history
+          .filter(function (item) {
+            return item.url;
+          })
+          .map(function (item) {
+            return [item.title.trim() || 'Untitled', item.url];
+          }),
+      };
+      Command.updateCompletions(false);
+      if (response.error && Command.migemoError !== response.error) {
+        Command.migemoError = response.error;
+        Status.setMessage(response.error, 3, 'error');
+      }
+    });
+    RUNTIME(
+      'searchHistory',
+      { search: value, limit: settings.searchlimit },
+      show
+    );
+    RUNTIME(
+      'searchHistory',
+      {
+        search: value,
+        limit: settings.searchlimit,
+        migemo: true,
+      },
+      show
+    );
     return true;
   },
 });
