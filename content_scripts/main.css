@@ -264,3 +264,7 @@
   position: sticky;
   top: -1px;
 }
+
+#cVim-hateb-comment td {
+  font-weight: normal;
+}
