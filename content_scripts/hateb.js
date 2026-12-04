@@ -2,11 +2,7 @@ var Hateb = {};
 
 Hateb.showComment = function () {
   var self = this;
-  const existingDiv = document.getElementById('cVim-hateb-comment');
-  if (existingDiv) {
-    existingDiv.remove();
-    return;
-  }
+  if (this.closeComment()) return;
 
   RUNTIME(
     'showHatebComment',
@@ -16,6 +12,14 @@ Hateb.showComment = function () {
       self.showMessage(table);
     }
   );
+};
+
+Hateb.closeComment = function () {
+  const panel = document.getElementById('cVim-hateb-comment');
+  if (!panel) return false;
+
+  panel.remove();
+  return true;
 };
 
 Hateb.showMessage = function (table) {
@@ -30,6 +34,16 @@ Hateb.showMessage = function (table) {
   }, 0);
 
   document.body.appendChild(div);
+};
+
+Hateb.handleScrollKey = function (key, repeats) {
+  if (key !== 'j' && key !== 'k') return false;
+
+  const panel = document.getElementById('cVim-hateb-comment');
+  if (!panel) return false;
+
+  Scroll.scroll(key === 'j' ? 'down' : 'up', repeats, panel.firstElementChild);
+  return true;
 };
 
 Hateb.createTableFromBookmarks = function (data) {

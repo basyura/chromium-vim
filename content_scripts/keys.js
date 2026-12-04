@@ -734,7 +734,15 @@ var KeyHandler = {
 
     if (Command.commandBarFocused()) event.stopImmediatePropagation();
 
-    var escapeKey = key === '<Esc>' || key === '<C-[>' || key === '<C-j>';
+    var closeHateb = key === '<Esc>' || key === '<C-j>';
+    var escapeKey = closeHateb || key === '<C-[>';
+
+    if (closeHateb && typeof Hateb !== 'undefined' && Hateb.closeComment()) {
+      Mappings.clearQueue();
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
 
     if (Visual.caretModeActive || Visual.visualModeActive) {
       event.stopImmediatePropagation();
@@ -790,18 +798,26 @@ var KeyHandler = {
     }
 
     if (!isInput) {
-      // Extension pages also load keys.js, without the site handlers.
-      if (
-        !commandMode &&
-        !Hints.active &&
-        !Mappings.queue.length &&
-        !Mappings.repeats &&
-        typeof SiteKeys !== 'undefined' &&
-        SiteKeys.handle(key, event)
-      ) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        return;
+      if (!commandMode && !Hints.active && !Mappings.queue.length) {
+        if (
+          typeof Hateb !== 'undefined' &&
+          Hateb.handleScrollKey(key, +Mappings.repeats || 1)
+        ) {
+          Mappings.clearQueue();
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          return;
+        }
+        // Extension pages also load keys.js, without the site handlers.
+        if (
+          !Mappings.repeats &&
+          typeof SiteKeys !== 'undefined' &&
+          SiteKeys.handle(key, event)
+        ) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          return;
+        }
       }
       if (Mappings.queue.length) {
         event.preventDefault();

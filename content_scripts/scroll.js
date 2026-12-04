@@ -308,7 +308,7 @@ Scroll.addHistoryState = function () {
   return true;
 };
 
-Scroll.scroll = function (type, repeats) {
+Scroll.scroll = function (type, repeats, target) {
   var stepSize = settings ? settings.scrollstep : 60;
   repeats = repeats || 1;
 
@@ -393,7 +393,7 @@ Scroll.scroll = function (type, repeats) {
     );
   }
 
-  function scrollElement(scrollElem, ignoreClickFocus) {
+  function scrollElement(scrollElem, skipRetry) {
     if (!scrollElem) return;
     var delta = getScrollDelta(scrollElem);
     var x = delta[0];
@@ -407,7 +407,7 @@ Scroll.scroll = function (type, repeats) {
         y,
         settings.scrollduration,
         function () {
-          if (didScroll(scrollElem, position) || ignoreClickFocus) return;
+          if (didScroll(scrollElem, position) || skipRetry) return;
           var retryElem = scrollingElement(direction, true, true);
           if (retryElem && retryElem !== scrollElem) {
             scrollElement(retryElem, true);
@@ -418,11 +418,16 @@ Scroll.scroll = function (type, repeats) {
     }
 
     $scrollBy(scrollElem, x, y);
-    if (didScroll(scrollElem, position) || ignoreClickFocus) return;
+    if (didScroll(scrollElem, position) || skipRetry) return;
     var retryElem = scrollingElement(direction, true, true);
     if (retryElem && retryElem !== scrollElem) {
       scrollElement(retryElem, true);
     }
+  }
+
+  if (target) {
+    scrollElement(target, true);
+    return;
   }
 
   scrollElement(scrollingElement(direction), false);

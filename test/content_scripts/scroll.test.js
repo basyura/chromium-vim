@@ -94,6 +94,30 @@ describe('Scroll.scroll', () => {
     jest.restoreAllMocks();
   });
 
+  test('scrolls an explicit target without falling back to the page at its boundary', () => {
+    const root = document.createElement('div');
+    const target = document.createElement('div');
+    defineScrollableElement(root, { clientHeight: 500, scrollHeight: 1000 });
+    defineScrollableElement(target, { clientHeight: 100, scrollHeight: 220 });
+    root.appendChild(target);
+    document.body.appendChild(root);
+    Object.defineProperty(document, 'scrollingElement', {
+      configurable: true,
+      value: root,
+    });
+    loadScrollModule();
+
+    Scroll.scroll('down', 2, target);
+    expect(target.scrollTop).toBe(120);
+
+    Scroll.scroll('down', 1, target);
+    expect(target.scrollTop).toBe(120);
+    expect(root.scrollTop).toBe(0);
+
+    Scroll.scroll('up', 1, target);
+    expect(target.scrollTop).toBe(60);
+  });
+
   test('scrolls the active scroll container when the clicked element does not move', () => {
     const root = document.createElement('div');
     const clickedElem = document.createElement('div');
