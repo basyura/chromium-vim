@@ -95,7 +95,7 @@
     {
       "matches": ["https://speakerdeck.com/*"],
       "js": ["content_scripts/sites/speakerdeck.js"],
-      "run_at": "document_start",
+      "run_at": "document_end",
       "all_frames": true
     },
     {
@@ -117,7 +117,7 @@
         "content_scripts/hateb.js",
         "content_scripts/local.js"
       ],
-      "run_at": "document_start",
+      "run_at": "document_end",
       "all_frames": true
     }
   ],
